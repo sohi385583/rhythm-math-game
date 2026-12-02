@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>つまずき特定ログ＆ステップ別比較分析 — Rhythm Step Navigator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="analytics-page-body">
+    <div class="analytics-page-container">
+        <header class="analytics-page-header">
+            <div class="header-nav-row">
+                <a class="nav-mini-link" href="index.html">← PORTAL</a>
+                <div class="quick-jump-links">
+                    <a class="nav-mini-link" href="math-s8.html">📐 正負の数 Stage 8へ</a>
+                    <a class="nav-mini-link" href="network-l3.html">🌐 ネットワーク L3へ</a>
+                </div>
+            </div>
+            <h1>📊 つまずき特定ログ＆ステップ別比較分析</h1>
+            <p class="modal-sub">
+                全ページ（正負の数 Stage 1〜8 / ネットワーク基礎 Level 1〜3）のプレイ記録を横断集計し、どの判断ステップでミスや反応遅延が起きているかを比較・可視化・論文出力します。
+            </p>
+        </header>
+
+        <div class="modal-toolbar analytics-toolbar-card">
+            <div class="filter-pills" id="analytics-domain-filter">
+                <button class="filter-pill active" data-filter="all">すべて</button>
+                <button class="filter-pill" data-filter="math">📐 正負の数</button>
+                <button class="filter-pill" data-filter="network">🌐 ネットワーク基礎</button>
+            </div>
+            <div class="export-actions">
+                <button class="export-btn primary" id="btn-export-csv">📥 CSV出力 (Excel/R/Python)</button>
+                <button class="export-btn" id="btn-export-json">📥 JSON出力</button>
+                <button class="export-btn" id="btn-copy-markdown">📋 論文用Markdown表コピー</button>
+                <button class="export-btn danger" id="btn-clear-logs">🗑 ログ消去</button>
+            </div>
+        </div>
+        <div class="copy-toast" id="copy-toast" style="display: none;">✓ 論文用Markdownレポートをクリップボードにコピーしました</div>
+
+        <main class="analytics-page-main">
+            <!-- KPI Cards -->
+            <div class="kpi-grid" id="analytics-kpi-grid"></div>
+
+            <!-- Section 1: Bottleneck Diagnosis & Attribution -->
+            <section class="analytics-section">
+                <h3>1. つまずき原因の内訳（エラー帰属＆推奨立ち返りページ）</h3>
+                <div class="attribution-grid" id="analytics-attribution"></div>
+            </section>
+
+            <!-- Section 2: Step Comparison Charts -->
+            <section class="analytics-section">
+                <h3>2. ステップ別パフォーマンス比較（各ステージ / レベル間比較）</h3>
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-title">正答率 (%) / 反応遅延率</div>
+                        <div id="chart-accuracy-bars"></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-title">平均反応時間 (ms) — 点線: 反応遅延しきい値 (1200ms基準)</div>
+                        <div id="chart-rt-bars"></div>
+                    </div>
+                </div>
+
+                <div class="chart-card full-width">
+                    <div class="chart-title">解答拍（Beat 5〜8 / Timeout）分布 — 左寄りほど即時反射、右寄りほど反応遅延</div>
+                    <div id="chart-beat-dist"></div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ステップ</th>
+                                <th>試行数 (N)</th>
+                                <th>正答率</th>
+                                <th>誤答</th>
+                                <th>時間切れ</th>
+                                <th>平均RT ± SD</th>
+                                <th>中央値RT</th>
+                                <th>遅延率</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summary-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 3: Paper-Ready Markdown Preview -->
+            <section class="analytics-section">
+                <h3>3. 論文掲載用サマリー（Markdownプレビュー）</h3>
+                <pre class="markdown-preview" id="markdown-preview"></pre>
+            </section>
+
+            <!-- Section 4: Remediation Transitions -->
+            <section class="analytics-section">
+                <h3>4. 基礎立ち返り・復帰のページ遷移履歴</h3>
+                <div class="table-wrap">
+                    <table class="data-table compact-table">
+                        <thead>
+                            <tr>
+                                <th>時刻</th>
+                                <th>題材</th>
+                                <th>種別</th>
+                                <th>遷移</th>
+                                <th>理由 / トリガー</th>
+                            </tr>
+                        </thead>
+                        <tbody id="remediation-log-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 5: Trial-by-Trial Log -->
+            <section class="analytics-section">
+                <h3>5. 試行別詳細ログ（最新50件）</h3>
+                <div class="table-wrap">
+                    <table class="data-table compact-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>題材</th>
+                                <th>Step</th>
+                                <th>問題</th>
+                                <th>解答 / 正解</th>
+                                <th>判定</th>
+                                <th>原因タグ</th>
+                                <th>RT (ms)</th>
+                                <th>拍</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trial-log-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="domains.js" defer></script>
+    <script src="logger.js" defer></script>
+    <script src="analytics.js" defer></script>
+</body>
+
+</html>

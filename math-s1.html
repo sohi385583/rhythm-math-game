@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>正負の数 Stage 1: マイナスの感覚（数直線移動） — Deep Sea Vector Navigator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-domain="math" data-level="1" data-nl-mode="single">
+    <div class="game-container theme-math" id="game-container">
+        <!-- Start Screen Overlay -->
+        <div class="overlay-screen" id="start-overlay">
+            <div class="overlay-badge">正負の数 — STAGE 1 / 9（数直線・身体化）</div>
+            <div class="overlay-title" id="start-title">STAGE 1: 数直線移動</div>
+            <div class="from-context-box" id="from-context-box" style="display: none;"></div>
+            <div class="overlay-desc" id="start-desc">
+                表示された数字（<strong>－5 〜 ＋5</strong>）の位置まで、数直線上のマークを <strong>0 から矢印キーで移動</strong> させてください。<br><br>
+                <strong>【操作ルール】</strong><br>
+                ・<span style="color: var(--neon-pink);">← / A</span>：左へ 1 進む（－方向） &nbsp;
+                <span style="color: var(--neon-green);">→ / D</span>：右へ 1 進む（＋方向）<br>
+                ・<span style="color: var(--neon-blue);">Enter / Space</span>：その位置で即決定（1拍目で問題が表示され、残り全拍を使って移動・8拍目終了時に自動判定）<br>
+                ・持ちライフは 3 です。右上の RESULT ボタンでいつでも診断リザルトへ進めます。
+            </div>
+            <div class="overlay-actions">
+                <button class="btn-next" id="btn-start-game">START MISSION (ENTER)</button>
+                <a class="btn-ghost" href="index.html">← ポータルへ</a>
+            </div>
+        </div>
+
+        <!-- Result / Game Over Overlay -->
+        <div class="overlay-screen" id="end-overlay" style="display: none;">
+            <div class="overlay-title" style="color: var(--neon-pink);">SESSION RESULT</div>
+            <div class="overlay-desc compact" id="end-subtitle">今回のシミュレーション結果とステップ診断を出力します。</div>
+
+            <div class="overlay-stats">
+                <div class="stat-row"><span>STAGE:</span><span class="stat-val" id="final-mode">-</span></div>
+                <div class="stat-row"><span>FINAL SCORE:</span><span class="stat-val" id="final-score">0000</span></div>
+                <div class="stat-row"><span>CORRECT ANSWERS:</span><span class="stat-val" id="final-correct">0 / 0</span></div>
+                <div class="stat-row"><span>ACCURACY / AVG RT:</span><span class="stat-val" id="final-accuracy">0% / - ms</span></div>
+                <div class="stat-row"><span>DELAYED (Beat 7-8 / TO):</span><span class="stat-val" id="final-delayed">0回</span></div>
+            </div>
+
+            <div class="end-diagnosis-card" id="end-diagnosis-card" style="display: none;">
+                <div class="diag-header" id="end-diagnosis-header">ステップ診断 ＆ 次のステージへ</div>
+                <div class="diag-body" id="end-diagnosis-text"></div>
+                <div class="diag-actions" id="end-diagnosis-actions"></div>
+            </div>
+
+            <div class="overlay-actions">
+                <button class="btn-next" id="btn-restart-game">PLAY AGAIN (ENTER)</button>
+                <a class="btn-secondary" href="analytics.html?domain=math">📊 つまずき分析ログ</a>
+                <a class="btn-ghost" href="index.html">← ポータルへ</a>
+            </div>
+        </div>
+
+        <header class="game-header">
+            <div class="header-nav-row">
+                <a class="nav-mini-link" href="index.html">← PORTAL</a>
+                <a class="nav-mini-link" href="analytics.html?domain=math">📊 LOGS (<span id="log-count-badge">0</span>)</a>
+            </div>
+            <h1 id="main-title">DEEP SEA VECTOR NAVIGATOR</h1>
+            <div class="subtitle" id="main-subtitle">正負の数 — STAGE 1: マイナスの感覚（数直線移動）</div>
+        </header>
+
+        <div class="status-panel">
+            <div class="status-item"><span class="status-label">LIFE</span><span class="status-value highlight" id="life-display">❤️❤️❤️</span></div>
+            <div class="status-item"><span class="status-label">COMBO</span><span class="status-value highlight" id="combo-display">0</span></div>
+            <div class="status-item"><span class="status-label">SCORE</span><span class="status-value highlight" id="score-display">0000</span></div>
+            <div class="status-item"><span class="status-label">LAST RT</span><span class="status-value" id="rt-display">--- ms</span></div>
+            <div class="status-item">
+                <span class="status-label">TEMPO</span>
+                <select class="bpm-select" id="bpm-select" aria-label="BPM選択">
+                    <option value="85">85 BPM</option>
+                    <option value="100" selected>100 BPM</option>
+                    <option value="120">120 BPM</option>
+                </select>
+            </div>
+            <div class="status-item status-actions-col">
+                <button class="sound-toggle" id="btn-sound-toggle">SOUND: ON</button>
+                <button class="end-session-btn" id="btn-finish-session" title="終了してリザルトへ">RESULT</button>
+            </div>
+        </div>
+
+        <!-- Beat Indicator Bar (Beat 1: Target Reveal & Input Open, Beats 2-8: Remaining Input Window) -->
+        <div class="beat-indicator-container">
+            <div class="beat-label">TARGET</div>
+            <div class="beat-nodes beat-nodes-single">
+                <div class="beat-node target-node" id="node-1"><span class="beat-number">1</span></div>
+            </div>
+            <div class="beat-label">MOVE / INPUT</div>
+            <div class="beat-nodes">
+                <div class="beat-node target-node" id="node-2"><span class="beat-number">2</span></div>
+                <div class="beat-node target-node" id="node-3"><span class="beat-number">3</span></div>
+                <div class="beat-node target-node" id="node-4"><span class="beat-number">4</span></div>
+                <div class="beat-node target-node" id="node-5"><span class="beat-number">5</span></div>
+                <div class="beat-node target-node" id="node-6"><span class="beat-number">6</span></div>
+                <div class="beat-node target-node" id="node-7"><span class="beat-number">7</span></div>
+                <div class="beat-node target-node" id="node-8"><span class="beat-number">8</span></div>
+            </div>
+        </div>
+
+        <!-- Target Number & Current Position Banner -->
+        <div class="nl-target-panel">
+            <div class="nl-target-box">
+                <span class="nl-box-label">TARGET NUMBER</span>
+                <div class="nl-target-value" id="nl-target-value">?</div>
+            </div>
+            <div class="nl-arrow-divider">➔</div>
+            <div class="nl-current-box">
+                <span class="nl-box-label">MARKER POSITION</span>
+                <div class="nl-current-value" id="nl-current-value">0</div>
+            </div>
+        </div>
+
+        <!-- Interactive Number Line (-5 to +5) -->
+        <div class="number-line-board" id="number-line-board">
+            <div class="nl-direction-labels">
+                <span class="nl-neg">◀ マイナス方向（左）</span>
+                <span class="nl-zero-label">基準点 0</span>
+                <span class="nl-pos">プラス方向（右） ▶</span>
+            </div>
+
+            <div class="nl-track-stage" id="nl-track-stage">
+                <!-- Axis Line -->
+                <div class="nl-axis-line"></div>
+                <!-- Vector Beam from 0 to current position -->
+                <div class="nl-vector-fill" id="nl-vector-fill"></div>
+                <!-- Movable Player Marker -->
+                <div class="nl-marker" id="nl-marker" aria-label="現在位置マーク">
+                    <div class="nl-marker-label" id="nl-marker-label">0</div>
+                    <div class="nl-marker-pointer">▼</div>
+                </div>
+                <!-- Ticks (-5 to +4) injected by numberline-game.js -->
+                <div class="nl-ticks-row" id="nl-ticks-row"></div>
+            </div>
+        </div>
+
+        <!-- Movement & Confirm Controls -->
+        <div class="controls-section">
+            <div class="nl-controls-row">
+                <button class="nl-ctrl-btn left-btn" id="btn-move-left" disabled>
+                    <span class="nl-ctrl-main">◀ －1</span>
+                    <span class="choice-key">← / A</span>
+                </button>
+                <button class="nl-ctrl-btn confirm-btn" id="btn-confirm-pos" disabled>
+                    <span class="nl-ctrl-main">決定 LOCK IN</span>
+                    <span class="choice-key">ENTER / SPACE</span>
+                </button>
+                <button class="nl-ctrl-btn right-btn" id="btn-move-right" disabled>
+                    <span class="nl-ctrl-main">＋1 ▶</span>
+                    <span class="choice-key">→ / D</span>
+                </button>
+            </div>
+
+            <div class="feedback-message neutral" id="feedback">
+                STANDBY: START MISSION を押してください。
+            </div>
+        </div>
+
+        <div class="keyboard-tip">
+            KEYBOARD: <span class="key-badge">&larr;</span> / <span class="key-badge">A</span> (左へ －1)
+            &nbsp;|&nbsp; <span class="key-badge">&rarr;</span> / <span class="key-badge">D</span> (右へ ＋1)
+            &nbsp;|&nbsp; <span class="key-badge">ENTER</span> / <span class="key-badge">SPACE</span> (即決定)
+            <br>
+            1拍目で目標の数字が表示され、すぐに矢印キーで移動できます。Enterで即決定（または8拍目終了時の位置で自動判定）します。
+        </div>
+    </div>
+
+    <script src="domains.js" defer></script>
+    <script src="logger.js" defer></script>
+    <script src="numberline-game.js" defer></script>
+</body>
+
+</html>

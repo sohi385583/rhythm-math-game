@@ -4,146 +4,190 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deep Sea Vector Navigator - Level 3 Rhythm Challenge</title>
-    <!-- Google Fonts: Sci-Fi & Modern Monospace -->
+    <title>Rhythm Step Navigator — ポータル（思考ステップ分解フレームワーク）</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Outfit:wght@300;400;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
-
-    <div class="game-container" id="game-container">
-        <!-- Start Screen Overlay -->
-        <div class="overlay-screen" id="start-overlay">
-            <div class="overlay-title">RHYTHM NAVIGATOR</div>
-            <div class="overlay-desc">
-                テンポ（リズム）に合わせて正負の計算を解くチャレンジです。<br><br>
-                <strong>【8拍のルール】</strong><br>
-                ・1〜4拍目: 式が1拍ごとに順番に表示されます。<br>
-                ・5〜8拍目: 解答時間です。2つの選択肢から正しい答えを選んでください。<br>
-                （早く答えても次の問題は次の1拍目から始まります。リズムをキープしましょう！）<br><br>
-                <strong>【ライフ制限】</strong><br>
-                ・持ちライフは 3 です。3回ミス（誤答または時間切れ）するとゲームオーバーになります。<br><br>
-                <span style="color: var(--neon-green);">[左の答え ➔ A / 左キー / クリック]</span> &nbsp;
-                <span style="color: var(--neon-pink);">[右の答え ➔ D / 右キー / クリック]</span>
-            </div>
-            <button class="btn-next" id="btn-start-game">START MISSION (ENTER)</button>
-        </div>
-
-        <!-- Game Over Overlay -->
-        <div class="overlay-screen" id="end-overlay" style="display: none;">
-            <div class="overlay-title" style="color: var(--neon-pink);">MISSION COMPLETE</div>
-            <div class="overlay-desc">システムが停止しました。今回のシミュレーション結果を出力します。</div>
-
-            <div class="overlay-stats">
-                <div class="stat-row">
-                    <span>FINAL SCORE:</span>
-                    <span class="stat-val" id="final-score">0000</span>
-                </div>
-                <div class="stat-row">
-                    <span>CORRECT ANSWERS:</span>
-                    <span class="stat-val" id="final-correct">0 / 0</span>
-                </div>
-                <div class="stat-row">
-                    <span>ACCURACY RATE:</span>
-                    <span class="stat-val" id="final-accuracy">0%</span>
-                </div>
-            </div>
-
-            <button class="btn-next" id="btn-restart-game">PLAY AGAIN (ENTER)</button>
-        </div>
-
-        <header>
-            <h1>DEEP SEA VECTOR NAVIGATOR</h1>
-            <div class="subtitle">RHYTHM NAVIGATION - LEVEL 3 RHYTHM</div>
+<body class="portal-body">
+    <div class="portal-container">
+        <header class="portal-header">
+            <div class="overlay-badge">GENERIC RHYTHM STEP-DECOMPOSITION FRAMEWORK</div>
+            <h1>RHYTHM STEP NAVIGATOR</h1>
+            <p class="portal-lead">
+                「数直線で動かして身体化 → 暗算2択」の流れをたし算・ひき算それぞれに備えたマルチページ構成の学習ゲーム群です。<br>
+                各ステージは独立した集中型リズム画面で動作し、<strong>リザルト画面のつまずき診断から原因の基礎ページへ直接立ち返る</strong>ことができます。
+            </p>
         </header>
 
-        <!-- Status Details -->
-        <div class="status-panel">
-            <div class="status-item">
-                <span class="status-label">LIFE</span>
-                <span class="status-value highlight" id="life-display">❤️❤️❤️</span>
-            </div>
-            <div class="status-item">
-                <span class="status-label">COMBO</span>
-                <span class="status-value highlight" id="combo-display">0</span>
-            </div>
-            <div class="status-item">
-                <span class="status-label">SCORE</span>
-                <span class="status-value highlight" id="score-display">0000</span>
-            </div>
-            <div class="status-item">
-                <span class="status-label">METRONOME</span>
-                <button class="sound-toggle" id="btn-sound-toggle">SOUND: ON</button>
-            </div>
-        </div>
+        <main class="portal-grid">
+            <!-- Domain 1: Signed Numbers (Symmetric 8-Stage Progression) -->
+            <section class="domain-card math-card">
+                <div class="domain-card-head">
+                    <div>
+                        <span class="domain-tag math">DOMAIN 01 / 数学（9段階分解）</span>
+                        <h2>📐 正負の数（加減計算）</h2>
+                    </div>
+                    <div class="domain-mini-stat" id="stat-math">記録: 0回</div>
+                </div>
+                <p class="domain-desc">
+                    単体の数直線移動（Stage 1・2）→ 2項の数直線移動（Stage 3・7）→ 暗算2択（Stage 4・5・6・8・9）へ段階的に接続します。
+                </p>
+                <div class="level-link-list">
+                    <a class="level-link-card" href="math-s1.html">
+                        <div class="level-link-badge">STAGE 1</div>
+                        <div class="level-link-info">
+                            <div class="level-link-title">マイナスの感覚（数直線移動）</div>
+                            <div class="level-link-sub">－5〜＋5の目標に合わせて、0から矢印キーで数直線上のマークを移動</div>
+                        </div>
+                        <span class="level-arrow">PLAY →</span>
+                    </a>
+                    <a class="level-link-card" href="math-s2.html">
+                        <div class="level-link-badge">STAGE 2</div>
+                        <div class="level-link-info">
+                            <div class="level-link-title">たし算の向き（単体・数直線移動）</div>
+                            <div class="level-link-sub">＋(＋1) や ＋(－2) の単体式を見て、0から数直線上のマークを移動</div>
+                        </div>
+                        <span class="level-arrow">PLAY →</span>
+                    </a>
+                    <a class="level-link-card" href="math-s3.html">
+                        <div class="level-link-badge">STAGE 3</div>
+                        <div class="level-link-info">
+                            <div class="level-link-title">数直線でたし算（2段階移動）</div>
+                            <div class="level-link-sub">前半8拍で第1項、後半8拍で第2項を数直線上で動かしてたし算を体感</div>
+                        </div>
+                        <span class="level-arrow">PLAY →</span>
+                    </a>
+                    <a class="level-link-card" href="math-s4.html">
+                        <div class="level-link-badge">STAGE 4</div>
+                        <div class="level-link-info">
+                            <div class="level-link-title">たし算のしくみ（暗算・符号判定）</div>
+                            <div class="level-link-sub">たし算のみ。暗算で答えの符号（－ / ＋）だけを選ぶ2択</div>
+                        </div>
+                        <span class="level-arrow">PLAY →</span>
+                    </a>
+                    <a class="level-link-card" href="math-s5.html">
+                        <div class="level-link-badge">STAGE 5</div>
+                        <div class="level-link-info">
+                            <div class="level-link-title">たし算の計算（暗算・数値判定）</div>
+                            <div class="level-link-sub">たし算のみ。二択とも符号は正解で一致、数字（和 vs 差）のみ紛らわしい2択</div>
+                        </div>
+                        <span class="level-arrow">PLAY →</span>
+                    </a>
+                    <a class="level-link-card" href="math-s6.html">
+                        <div class="level-link-badge">STAGE 6</div>
+                        <div class="level-link-info">
+                            <div class="level-link-title">ひき算の向き変化（符号変換）</div>
+                            <div class="level-link-sub">計算なし。－(－4)➔＋4 や －(＋4)➔－4 の向き変化だけを反射化</div>
+                        </div>
+                        <span class="level-arrow">PLAY →</span>
+                    </a>
+                    <a class="level-link-card" href="math-s7.html">
+                        <div class="level-link-badge">STAGE 7</div>
+                        <div class="level-link-info">
+                            <div class="level-link-title">数直線でひき算（2段階移動）</div>
+                            <div class="level-link-sub">前半8拍で第1項、後半8拍で向き変化を使って第2項を数直線上で移動</div>
+                        </div>
+                        <span class="level-arrow">PLAY →</span>
+                    </a>
+                    <a class="level-link-card" href="math-s8.html">
+                        <div class="level-link-badge">STAGE 8</div>
+                        <div class="level-link-info">
+                            <div class="level-link-title">ひき算の計算（暗算2択）</div>
+                            <div class="level-link-sub">ひき算（－）のみの暗算2択。ミス時は Stage 6 / 7 へ立ち返り可能</div>
+                        </div>
+                        <span class="level-arrow">PLAY →</span>
+                    </a>
+                    <a class="level-link-card primary-level" href="math-s9.html">
+                        <div class="level-link-badge primary">STAGE 9</div>
+                        <div class="level-link-info">
+                            <div class="level-link-title">総合チャレンジ（加減混合・本番）</div>
+                            <div class="level-link-sub">加減混合。向き変化ミス→S6/S7、符号ミス→S4/S3、数値ミス→S5/S3へ誘導</div>
+                        </div>
+                        <span class="level-arrow">PLAY →</span>
+                    </a>
+                </div>
+            </section>
 
-        <!-- Beat Indicator Bar -->
-        <div class="beat-indicator-container">
-            <div class="beat-label">REVEAL PHASE</div>
-            <div class="beat-nodes">
-                <div class="beat-node" id="node-1"><span class="beat-number">1</span></div>
-                <div class="beat-node" id="node-2"><span class="beat-number">2</span></div>
-                <div class="beat-node" id="node-3"><span class="beat-number">3</span></div>
-                <div class="beat-node" id="node-4"><span class="beat-number">4</span></div>
-            </div>
-            <div class="beat-label">INPUT PHASE</div>
-            <div class="beat-nodes">
-                <div class="beat-node target-node" id="node-5"><span class="beat-number">5</span></div>
-                <div class="beat-node target-node" id="node-6"><span class="beat-number">6</span></div>
-                <div class="beat-node target-node" id="node-7"><span class="beat-number">7</span></div>
-                <div class="beat-node target-node" id="node-8"><span class="beat-number">8</span></div>
-            </div>
-        </div>
+            <!-- Domain 2: Network Fundamentals (3-Stage Progression) -->
+            <section class="domain-card network-card">
+                <div class="domain-card-head">
+                    <div>
+                        <span class="domain-tag network">DOMAIN 02 / 情報・ネットワーク（3段階分解）</span>
+                        <h2>🌐 ネットワーク基礎（プロトコル＆ポート）</h2>
+                    </div>
+                    <div class="domain-mini-stat" id="stat-network">記録: 0回</div>
+                </div>
+                <p class="domain-desc">
+                    同一フレームワークが数学以外の分野・異なるステップ数にも適用できることを実証する第2題材。主要13プロトコルを3段階で習得します。
+                </p>
+                <div class="level-link-list">
+                    <a class="level-link-card" href="network-l1.html">
+                        <div class="level-link-badge net">LEVEL 1</div>
+                        <div class="level-link-info">
+                            <div class="level-link-title">転送方式判定（TCP / UDP）</div>
+                            <div class="level-link-sub">サービスと用途から信頼性重視(TCP)か軽量(UDP)かを判定</div>
+                        </div>
+                        <span class="level-arrow">PLAY →</span>
+                    </a>
+                    <a class="level-link-card" href="network-l2.html">
+                        <div class="level-link-badge net">LEVEL 2</div>
+                        <div class="level-link-info">
+                            <div class="level-link-title">ポート番号判定（Well-Known Ports）</div>
+                            <div class="level-link-sub">HTTPS:443、SSH:22、DNS:53 などの番号対応を身体化</div>
+                        </div>
+                        <span class="level-arrow">PLAY →</span>
+                    </a>
+                    <a class="level-link-card primary-level net" href="network-l3.html">
+                        <div class="level-link-badge net-primary">LEVEL 3</div>
+                        <div class="level-link-info">
+                            <div class="level-link-title">統合（転送方式 × ポート番号）</div>
+                            <div class="level-link-sub">L1＋L2を統合。ミス時はリザルトから原因ステップのページへ誘導</div>
+                        </div>
+                        <span class="level-arrow">PLAY →</span>
+                    </a>
+                </div>
+            </section>
+        </main>
 
-        <!-- Problem / Instructions -->
-        <div class="instruction-box">
-            <div class="instruction-title">MISSION OBJECTIVE</div>
-            <div class="instruction-text" id="instruction-msg">
-                拍子に合わせて表示される式を計算し、残り4拍（5〜8拍目）の間に入力してください。
+        <section class="portal-analytics-banner">
+            <div class="portal-analytics-info">
+                <div class="portal-analytics-title">📊 つまずき特定ログ・ステップ別比較可視化（専用ページ）</div>
+                <div class="portal-analytics-desc" id="portal-analytics-summary">
+                    全ページのプレイ記録（正答率・反応時間・解答拍分布・ミス帰属・立ち返り遷移）を自動集計し、論文掲載用のCSV / JSON / Markdown表を出力します。
+                </div>
             </div>
-        </div>
-
-        <!-- Formula Display Area -->
-        <div class="rhythm-formula-container">
-            <div class="formula-block" id="formula-term1">&nbsp;</div>
-            <div class="formula-block operator-block" id="formula-operator">&nbsp;</div>
-            <div class="formula-block" id="formula-term2">&nbsp;</div>
-            <div class="formula-block equals-block" id="formula-equals">&nbsp;</div>
-            <div class="formula-block result-block" id="formula-result">?</div>
-        </div>
-
-        <!-- Choice Buttons -->
-        <div class="controls-section">
-            <div class="choice-container">
-                <button class="choice-btn" id="btn-choice-left" disabled>
-                    <span class="choice-val" id="val-choice-left">?</span>
-                    <span class="choice-key">A</span>
-                </button>
-                <button class="choice-btn" id="btn-choice-right" disabled>
-                    <span class="choice-val" id="val-choice-right">?</span>
-                    <span class="choice-key">D</span>
-                </button>
-            </div>
-
-            <div class="feedback-message neutral" id="feedback">
-                STANDBY: Tap START MISSION to align vectors.
-            </div>
-        </div>
-
-        <div class="keyboard-tip">
-            KEYBOARD INPUTS: <span class="key-badge">A</span> / <span class="key-badge">&larr;</span> (LEFT CHOICE)
-            &nbsp;|&nbsp; <span class="key-badge">D</span> / <span class="key-badge">&rarr;</span> (RIGHT CHOICE)<br>
-            メトロノームの音（テンポ: 100 BPM）に合わせて、一定のリズムで判断を繰り返します。
-        </div>
+            <a class="btn-next" href="analytics.html">分析ダッシュボードを開く →</a>
+        </section>
     </div>
 
-    <!-- Game script -->
-    <script src="game.js" defer></script>
+    <script src="domains.js" defer></script>
+    <script src="logger.js" defer></script>
+    <script defer>
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!window.BottleneckLogger) return;
+            const L = window.BottleneckLogger;
+            const fmtStat = (sum) => {
+                if (!sum.overall.total) return '記録: 0回';
+                return `記録: ${sum.overall.total}回 / 正答 ${sum.overall.accuracy.toFixed(0)}% / 平均 ${sum.overall.rt.mean ?? '-'}ms`;
+            };
+            const mathSum = L.summarize('math');
+            const netSum = L.summarize('network');
+            const allSum = L.summarize('all');
+
+            document.getElementById('stat-math').textContent = fmtStat(mathSum);
+            document.getElementById('stat-network').textContent = fmtStat(netSum);
+
+            if (allSum.overall.total > 0) {
+                document.getElementById('portal-analytics-summary').textContent =
+                    `現在 ${allSum.overall.total} 試行を記録中（全体正答率 ${allSum.overall.accuracy.toFixed(1)}% / 平均反応 ${allSum.overall.rt.mean ?? '-'}ms / 立ち返り遷移 ${allSum.remediationCount}回）。詳細比較とCSV/JSON/Markdown出力が可能です。`;
+            }
+        });
+    </script>
 </body>
 
 </html>
