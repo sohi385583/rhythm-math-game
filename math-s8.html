@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>正負の数 Stage 8: ひき算の計算（暗算2択） — Deep Sea Vector Navigator</title>
+    <title>正負の数 Stage 8: 数直線でひき算（2段階移動） — Deep Sea Vector Navigator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -13,13 +13,21 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body data-domain="math" data-level="8">
+<body data-domain="math" data-level="8" data-nl-mode="sub">
     <div class="game-container theme-math" id="game-container">
         <div class="overlay-screen" id="start-overlay">
-            <div class="overlay-badge">正負の数 — STAGE 8 / 9（ひき算・暗算2択）</div>
-            <div class="overlay-title" id="start-title">STAGE 8: ひき算の暗算</div>
+            <div class="overlay-badge">正負の数 — STAGE 8 / 11（数直線でひき算・2項）</div>
+            <div class="overlay-title" id="start-title">STAGE 8: 数直線でひき算</div>
             <div class="from-context-box" id="from-context-box" style="display: none;"></div>
-            <div class="overlay-desc" id="start-desc"></div>
+            <div class="overlay-desc" id="start-desc">
+                ひき算の式（例：<strong>(-2) － (-5)</strong>）を <strong>前半8拍＋後半8拍</strong> の2段階で数直線上に動かして体感します。<br><br>
+                <strong>【2段階リズムのルール】</strong><br>
+                ・<strong>前半8拍（STEP 1）</strong>：0 から「最初の項」の位置へ移動<br>
+                ・<strong>後半8拍（STEP 2）</strong>：<strong>向き変化</strong>（`－(－)`は右、`－(＋)`は左）を意識して「後ろの項」のぶん移動！<br>
+                ・<span style="color: var(--neon-pink);">← / A</span>：左へ －1 &nbsp;
+                <span style="color: var(--neon-green);">→ / D</span>：右へ ＋1 &nbsp;
+                <span style="color: var(--neon-blue);">Enter / Space</span>：即決定（8拍終了で自動判定）
+            </div>
             <div class="overlay-actions">
                 <button class="btn-next" id="btn-start-game">START MISSION (ENTER)</button>
                 <a class="btn-ghost" href="index.html">← ポータルへ</a>
@@ -57,7 +65,7 @@
                 <a class="nav-mini-link" href="analytics.html?domain=math">📊 LOGS (<span id="log-count-badge">0</span>)</a>
             </div>
             <h1 id="main-title">DEEP SEA VECTOR NAVIGATOR</h1>
-            <div class="subtitle" id="main-subtitle">正負の数 — STAGE 8: ひき算の計算（暗算2択）</div>
+            <div class="subtitle" id="main-subtitle">正負の数 — STAGE 8: 数直線でひき算（2段階移動）</div>
         </header>
 
         <div class="status-panel">
@@ -80,15 +88,15 @@
         </div>
 
         <div class="beat-indicator-container">
-            <div class="beat-label">REVEAL</div>
-            <div class="beat-nodes">
-                <div class="beat-node" id="node-1"><span class="beat-number">1</span></div>
-                <div class="beat-node" id="node-2"><span class="beat-number">2</span></div>
-                <div class="beat-node" id="node-3"><span class="beat-number">3</span></div>
-                <div class="beat-node" id="node-4"><span class="beat-number">4</span></div>
+            <div class="beat-label">START</div>
+            <div class="beat-nodes beat-nodes-single">
+                <div class="beat-node target-node" id="node-1"><span class="beat-number">1</span></div>
             </div>
-            <div class="beat-label">INPUT</div>
+            <div class="beat-label">MOVE / INPUT</div>
             <div class="beat-nodes">
+                <div class="beat-node target-node" id="node-2"><span class="beat-number">2</span></div>
+                <div class="beat-node target-node" id="node-3"><span class="beat-number">3</span></div>
+                <div class="beat-node target-node" id="node-4"><span class="beat-number">4</span></div>
                 <div class="beat-node target-node" id="node-5"><span class="beat-number">5</span></div>
                 <div class="beat-node target-node" id="node-6"><span class="beat-number">6</span></div>
                 <div class="beat-node target-node" id="node-7"><span class="beat-number">7</span></div>
@@ -96,44 +104,58 @@
             </div>
         </div>
 
-        <div class="instruction-box">
-            <div class="instruction-title" id="instruction-title">MISSION OBJECTIVE</div>
-            <div class="instruction-text" id="instruction-msg"></div>
+        <div class="nl-equation-panel">
+            <div class="nl-phase-badge phase-1" id="nl-phase-badge">前半 8拍（STEP 1/2）：第1項を0から移動</div>
+            <div class="nl-equation-row">
+                <span class="nl-eq-part active-part" id="nl-eq-term1">(?)</span>
+                <span class="nl-eq-part dim-part" id="nl-eq-term2">－ (?)</span>
+                <span class="nl-eq-equals">＝</span>
+                <span class="nl-eq-result" id="nl-eq-result">?</span>
+            </div>
         </div>
 
-        <div class="rhythm-formula-container">
-            <div class="formula-block" id="formula-term1">&nbsp;</div>
-            <div class="formula-block operator-block" id="formula-operator">&nbsp;</div>
-            <div class="formula-block" id="formula-term2">&nbsp;</div>
-            <div class="formula-block equals-block" id="formula-equals">&nbsp;</div>
-            <div class="formula-block result-block" id="formula-result">?</div>
+        <div class="number-line-board" id="number-line-board">
+            <div class="nl-direction-labels">
+                <span class="nl-neg">◀ マイナス方向（左）</span>
+                <span class="nl-zero-label">基準点 0</span>
+                <span class="nl-pos">プラス方向（右） ▶</span>
+            </div>
+
+            <div class="nl-track-stage" id="nl-track-stage">
+                <div class="nl-axis-line"></div>
+                <div class="nl-phase1-fill" id="nl-phase1-fill" style="display: none;"></div>
+                <div class="nl-vector-fill" id="nl-vector-fill"></div>
+                <div class="nl-anchor-pin" id="nl-anchor-pin" style="display: none;" title="第1項の到達地点"></div>
+                <div class="nl-marker" id="nl-marker">
+                    <div class="nl-marker-label" id="nl-marker-label">0</div>
+                    <div class="nl-marker-pointer">▼</div>
+                </div>
+                <div class="nl-ticks-row" id="nl-ticks-row"></div>
+            </div>
         </div>
-        <div id="helper-axis-slot"></div>
 
         <div class="controls-section">
-            <div class="choice-container">
-                <button class="choice-btn" id="btn-choice-left" disabled>
-                    <span class="choice-val" id="val-choice-left">?</span>
-                    <span class="choice-key">A / ←</span>
+            <div class="nl-controls-row">
+                <button class="nl-ctrl-btn left-btn" id="btn-move-left" disabled>
+                    <span class="nl-ctrl-main">◀ －1</span>
+                    <span class="choice-key">← / A</span>
                 </button>
-                <button class="choice-btn" id="btn-choice-right" disabled>
-                    <span class="choice-val" id="val-choice-right">?</span>
-                    <span class="choice-key">D / →</span>
+                <button class="nl-ctrl-btn confirm-btn" id="btn-confirm-pos" disabled>
+                    <span class="nl-ctrl-main">決定 LOCK IN</span>
+                    <span class="choice-key">ENTER / SPACE</span>
+                </button>
+                <button class="nl-ctrl-btn right-btn" id="btn-move-right" disabled>
+                    <span class="nl-ctrl-main">＋1 ▶</span>
+                    <span class="choice-key">→ / D</span>
                 </button>
             </div>
             <div class="feedback-message neutral" id="feedback">STANDBY: START MISSION を押してください。</div>
-        </div>
-
-        <div class="keyboard-tip">
-            KEYBOARD: <span class="key-badge">A</span> / <span class="key-badge">&larr;</span> (LEFT)
-            &nbsp;|&nbsp; <span class="key-badge">D</span> / <span class="key-badge">&rarr;</span> (RIGHT)<br>
-            ひき算（－）のみ出題。つまずいた場合はリザルトから Stage 6（向き変化）や Stage 7（数直線でひき算）へ立ち返れます。
         </div>
     </div>
 
     <script src="domains.js" defer></script>
     <script src="logger.js" defer></script>
-    <script src="game.js" defer></script>
+    <script src="numberline-game.js" defer></script>
 </body>
 
 </html>

@@ -29,7 +29,7 @@
 
     function parseLevelFromFilename(filename) {
         if (!filename) return null;
-        const m = filename.match(/-[sl]([1-9])\.html$/i);
+        const m = filename.match(/-[sl](\d+)\.html$/i);
         return m ? Number(m[1]) : null;
     }
     const returnTargetLevel = parseLevelFromFilename(validFromPage);

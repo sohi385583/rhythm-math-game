@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ネットワーク基礎 Level 1: 転送方式判定 — Packet Routing Navigator</title>
+    <title>ネットワーク Stage 6: ネットワークアドレス算出 — Subnet Mask Navigator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -13,11 +13,11 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body data-domain="network" data-level="1">
+<body data-domain="network" data-level="6">
     <div class="game-container theme-network" id="game-container">
         <div class="overlay-screen" id="start-overlay">
-            <div class="overlay-badge">ネットワーク基礎 — FOUNDATIONAL STEP 1</div>
-            <div class="overlay-title" id="start-title">LEVEL 1: 転送方式判定</div>
+            <div class="overlay-badge">2進数＆サブネット — STAGE 6 / 7（NWアドレス算出）</div>
+            <div class="overlay-title" id="start-title">STAGE 6: NWアドレス</div>
             <div class="from-context-box" id="from-context-box" style="display: none;"></div>
             <div class="overlay-desc" id="start-desc"></div>
             <div class="overlay-actions">
@@ -31,37 +31,22 @@
             <div class="overlay-desc compact" id="end-subtitle">今回のシミュレーション結果とステップ診断を出力します。</div>
 
             <div class="overlay-stats">
-                <div class="stat-row">
-                    <span>STAGE:</span>
-                    <span class="stat-val" id="final-mode">-</span>
-                </div>
-                <div class="stat-row">
-                    <span>FINAL SCORE:</span>
-                    <span class="stat-val" id="final-score">0000</span>
-                </div>
-                <div class="stat-row">
-                    <span>CORRECT ANSWERS:</span>
-                    <span class="stat-val" id="final-correct">0 / 0</span>
-                </div>
-                <div class="stat-row">
-                    <span>ACCURACY / AVG RT:</span>
-                    <span class="stat-val" id="final-accuracy">0% / - ms</span>
-                </div>
-                <div class="stat-row">
-                    <span>DELAYED (Beat 7-8 / TO):</span>
-                    <span class="stat-val" id="final-delayed">0回</span>
-                </div>
+                <div class="stat-row"><span>STAGE:</span><span class="stat-val" id="final-mode">-</span></div>
+                <div class="stat-row"><span>FINAL SCORE:</span><span class="stat-val" id="final-score">0000</span></div>
+                <div class="stat-row"><span>CORRECT ANSWERS:</span><span class="stat-val" id="final-correct">0 / 0</span></div>
+                <div class="stat-row"><span>ACCURACY / AVG RT:</span><span class="stat-val" id="final-accuracy">0% / - ms</span></div>
+                <div class="stat-row"><span>DELAYED (Beat 7-8 / TO):</span><span class="stat-val" id="final-delayed">0回</span></div>
             </div>
 
             <div class="end-diagnosis-card" id="end-diagnosis-card" style="display: none;">
-                <div class="diag-header" id="end-diagnosis-header">つまずき診断 ＆ 次のステップへ</div>
+                <div class="diag-header" id="end-diagnosis-header">ステップ診断 ＆ 次のステージへ</div>
                 <div class="diag-body" id="end-diagnosis-text"></div>
                 <div class="diag-actions" id="end-diagnosis-actions"></div>
             </div>
 
             <div class="overlay-actions">
                 <button class="btn-next" id="btn-restart-game">PLAY AGAIN (ENTER)</button>
-                <a class="btn-secondary" id="link-end-analytics" href="analytics.html?domain=network">📊 つまずき分析ログ</a>
+                <a class="btn-secondary" href="analytics.html?domain=network">📊 つまずき分析ログ</a>
                 <a class="btn-ghost" href="index.html">← ポータルへ</a>
             </div>
         </div>
@@ -69,29 +54,17 @@
         <header class="game-header">
             <div class="header-nav-row">
                 <a class="nav-mini-link" href="index.html">← PORTAL</a>
-                <a class="nav-mini-link" id="link-header-analytics" href="analytics.html?domain=network">📊 LOGS (<span id="log-count-badge">0</span>)</a>
+                <a class="nav-mini-link" href="analytics.html?domain=network">📊 LOGS (<span id="log-count-badge">0</span>)</a>
             </div>
-            <h1 id="main-title">PACKET ROUTING NAVIGATOR</h1>
-            <div class="subtitle" id="main-subtitle">ネットワーク基礎 — LEVEL 1: 転送方式判定</div>
+            <h1 id="main-title">SUBNET MASK NAVIGATOR</h1>
+            <div class="subtitle" id="main-subtitle">2進数＆サブネット — STAGE 6: ネットワークアドレス算出</div>
         </header>
 
         <div class="status-panel">
-            <div class="status-item">
-                <span class="status-label">LIFE</span>
-                <span class="status-value highlight" id="life-display">❤️❤️❤️</span>
-            </div>
-            <div class="status-item">
-                <span class="status-label">COMBO</span>
-                <span class="status-value highlight" id="combo-display">0</span>
-            </div>
-            <div class="status-item">
-                <span class="status-label">SCORE</span>
-                <span class="status-value highlight" id="score-display">0000</span>
-            </div>
-            <div class="status-item">
-                <span class="status-label">LAST RT</span>
-                <span class="status-value" id="rt-display">--- ms</span>
-            </div>
+            <div class="status-item"><span class="status-label">LIFE</span><span class="status-value highlight" id="life-display">❤️❤️❤️</span></div>
+            <div class="status-item"><span class="status-label">COMBO</span><span class="status-value highlight" id="combo-display">0</span></div>
+            <div class="status-item"><span class="status-label">SCORE</span><span class="status-value highlight" id="score-display">0000</span></div>
+            <div class="status-item"><span class="status-label">LAST RT</span><span class="status-value" id="rt-display">--- ms</span></div>
             <div class="status-item">
                 <span class="status-label">TEMPO</span>
                 <select class="bpm-select" id="bpm-select" aria-label="BPM選択">
@@ -102,7 +75,7 @@
             </div>
             <div class="status-item status-actions-col">
                 <button class="sound-toggle" id="btn-sound-toggle">SOUND: ON</button>
-                <button class="end-session-btn" id="btn-finish-session" title="セッションを終了してリザルト・診断を見る">RESULT</button>
+                <button class="end-session-btn" id="btn-finish-session" title="終了してリザルトへ">RESULT</button>
             </div>
         </div>
 
@@ -135,6 +108,7 @@
             <div class="formula-block equals-block" id="formula-equals">&nbsp;</div>
             <div class="formula-block result-block" id="formula-result">?</div>
         </div>
+        <div id="helper-axis-slot"></div>
 
         <div class="controls-section">
             <div class="choice-container">
@@ -147,16 +121,12 @@
                     <span class="choice-key">D / →</span>
                 </button>
             </div>
-
-            <div class="feedback-message neutral" id="feedback">
-                STANDBY: START MISSION を押してください。
-            </div>
+            <div class="feedback-message neutral" id="feedback">STANDBY: START MISSION を押してください。</div>
         </div>
 
         <div class="keyboard-tip">
-            KEYBOARD INPUTS: <span class="key-badge">A</span> / <span class="key-badge">&larr;</span> (LEFT: TCP)
-            &nbsp;|&nbsp; <span class="key-badge">D</span> / <span class="key-badge">&rarr;</span> (RIGHT: UDP)<br>
-            5〜6拍目＝即時反射、7〜8拍目・時間切れ＝反応遅延として自動記録。終了後のリザルトから次ステップへ遷移できます。
+            KEYBOARD: <span class="key-badge">A</span> / <span class="key-badge">&larr;</span> (LEFT)
+            &nbsp;|&nbsp; <span class="key-badge">D</span> / <span class="key-badge">&rarr;</span> (RIGHT)
         </div>
     </div>
 

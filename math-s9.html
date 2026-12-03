@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>正負の数 Stage 9: 総合チャレンジ（加減混合） — Deep Sea Vector Navigator</title>
+    <title>正負の数 Stage 9: ひき算のしくみ（暗算・符号判定） — Deep Sea Vector Navigator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -16,8 +16,8 @@
 <body data-domain="math" data-level="9">
     <div class="game-container theme-math" id="game-container">
         <div class="overlay-screen" id="start-overlay">
-            <div class="overlay-badge">正負の数 — STAGE 9 / 9（加減総合チャレンジ）</div>
-            <div class="overlay-title" id="start-title">STAGE 9: 総合チャレンジ</div>
+            <div class="overlay-badge">正負の数 — STAGE 9 / 11（ひき算暗算・符号判定）</div>
+            <div class="overlay-title" id="start-title">STAGE 9: ひき算の符号</div>
             <div class="from-context-box" id="from-context-box" style="display: none;"></div>
             <div class="overlay-desc" id="start-desc"></div>
             <div class="overlay-actions">
@@ -28,7 +28,7 @@
 
         <div class="overlay-screen" id="end-overlay" style="display: none;">
             <div class="overlay-title" style="color: var(--neon-pink);">SESSION RESULT</div>
-            <div class="overlay-desc compact" id="end-subtitle">今回のシミュレーション結果とつまずき診断を出力します。</div>
+            <div class="overlay-desc compact" id="end-subtitle">今回のシミュレーション結果とステップ診断を出力します。</div>
 
             <div class="overlay-stats">
                 <div class="stat-row"><span>STAGE:</span><span class="stat-val" id="final-mode">-</span></div>
@@ -39,7 +39,7 @@
             </div>
 
             <div class="end-diagnosis-card" id="end-diagnosis-card" style="display: none;">
-                <div class="diag-header" id="end-diagnosis-header">⚠ つまずき診断（原因の基礎ステージへ立ち返る）</div>
+                <div class="diag-header" id="end-diagnosis-header">ステップ診断 ＆ 次のステージへ</div>
                 <div class="diag-body" id="end-diagnosis-text"></div>
                 <div class="diag-actions" id="end-diagnosis-actions"></div>
             </div>
@@ -57,7 +57,7 @@
                 <a class="nav-mini-link" href="analytics.html?domain=math">📊 LOGS (<span id="log-count-badge">0</span>)</a>
             </div>
             <h1 id="main-title">DEEP SEA VECTOR NAVIGATOR</h1>
-            <div class="subtitle" id="main-subtitle">正負の数 — STAGE 9: 総合チャレンジ（加減混合）</div>
+            <div class="subtitle" id="main-subtitle">正負の数 — STAGE 9: ひき算のしくみ（暗算・符号判定）</div>
         </header>
 
         <div class="status-panel">
@@ -125,9 +125,8 @@
         </div>
 
         <div class="keyboard-tip">
-            KEYBOARD: <span class="key-badge">A</span> / <span class="key-badge">&larr;</span> (LEFT)
-            &nbsp;|&nbsp; <span class="key-badge">D</span> / <span class="key-badge">&rarr;</span> (RIGHT)<br>
-            ミス原因（向き変化ミス / 符号ミス / 数値・和差ミス）を自動特定し、終了後のリザルトから該当の基礎ステージ（数直線／暗算）へ案内します。
+            KEYBOARD: <span class="key-badge">A</span> / <span class="key-badge">&larr;</span> (LEFT: －)
+            &nbsp;|&nbsp; <span class="key-badge">D</span> / <span class="key-badge">&rarr;</span> (RIGHT: ＋)
         </div>
     </div>
 

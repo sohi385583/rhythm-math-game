@@ -18,9 +18,10 @@
     const Logger = window.BottleneckLogger;
 
     const currentLevel = Number(document.body.dataset.level) || 1;
-    const nlMode = document.body.dataset.nlMode || 'single'; // 'single' | 'single-add' | 'add' | 'sub'
+    const nlMode = document.body.dataset.nlMode || 'single'; // 'single' | 'single-add' | 'single-sub' | 'add' | 'sub'
     const isTwoStep = nlMode === 'add' || nlMode === 'sub';
     const isSingleAdd = nlMode === 'single-add';
+    const isSingleSub = nlMode === 'single-sub';
 
     const MIN_VAL = isTwoStep ? -6 : -5;
     const MAX_VAL = isTwoStep ? 6 : 5;
@@ -36,7 +37,7 @@
     const isSafeLocalHtml = (p) => typeof p === 'string' && /^[a-z0-9_-]+\.html$/i.test(p);
     const validFromPage = isSafeLocalHtml(fromPage) ? fromPage : null;
     const isRemediationDrill = Boolean(validFromPage);
-    const returnMatch = validFromPage ? validFromPage.match(/-[sl]([1-9])\.html$/i) : null;
+    const returnMatch = validFromPage ? validFromPage.match(/-[sl](\d+)\.html$/i) : null;
     const returnTargetLevel = returnMatch ? Number(returnMatch[1]) : null;
 
     // =========================================================================
@@ -339,7 +340,11 @@
                 picked = SINGLE_TARGET_POOL[Math.floor(Math.random() * SINGLE_TARGET_POOL.length)];
             }
             lastProblemSig = String(picked);
-            return { target: picked };
+            // For single-sub: display －(raw), so true target position is -raw!
+            if (isSingleSub) {
+                return { raw: picked, target: -picked };
+            }
+            return { raw: picked, target: picked };
         }
 
         // 2-step addition or subtraction within [-6..+6]
@@ -547,12 +552,12 @@
         }
 
         // Standalone diagnosis & progression
-        if (nlMode === 'sub' && sessionStats.convertErrors > 0) {
-            const convLv = currentLevel - 1;
+        if ((nlMode === 'sub' || isSingleSub) && sessionStats.convertErrors > 0) {
+            const convLv = 6; // Stage 6: ひき算の向き変化
             const convMeta = domain.levels[convLv];
             endDiagnosisHeader.textContent = '⚠ ひき算の向き変化でつまずきを検知';
             endDiagnosisText.textContent =
-                `第2項を逆向きに移動するミスが ${sessionStats.convertErrors}回 ありました。直前の Stage ${convLv}（${convMeta.shortName}）へ立ち返って反射を固めるか、Stage ${nextMeta.level}（${nextMeta.shortName}）へ進めます。`;
+                `逆向きに移動するミスが ${sessionStats.convertErrors}回 ありました。Stage ${convLv}（${convMeta.shortName}）へ立ち返って反射を固めるか、Stage ${nextMeta.level}（${nextMeta.shortName}）へ進めます。`;
             addResultLink({
                 label: `↩ Stage ${convLv}（${convMeta.shortName}）へ立ち返る`,
                 href: buildStepBackUrl(convLv, `数直線ひき算での向きミス(${sessionStats.convertErrors}回)`),
@@ -676,9 +681,14 @@
                     feedback.textContent = `前半8拍 START! 0 から第1項 ${formatSignedText(currentEq.left)} へ移動して ENTER`;
                 } else if (isSingleAdd) {
                     if (targetValueEl) {
-                        targetValueEl.innerHTML = `<span class="nl-eq-op">＋</span>${formatParenHTML(currentEq.target)}`;
+                        targetValueEl.innerHTML = `<span class="nl-eq-op">＋</span>${formatParenHTML(currentEq.raw)}`;
                     }
-                    feedback.textContent = `SINGLE ADD (Beat 1–8): 0 から ＋(${formatSignedText(currentEq.target)}) の方向へ移動して ENTER`;
+                    feedback.textContent = `SINGLE ADD (Beat 1–8): 0 から ＋(${formatSignedText(currentEq.raw)}) の方向へ移動して ENTER`;
+                } else if (isSingleSub) {
+                    if (targetValueEl) {
+                        targetValueEl.innerHTML = `<span class="nl-eq-op">－</span>${formatParenHTML(currentEq.raw)}`;
+                    }
+                    feedback.textContent = `SINGLE SUB (Beat 1–8): 向きを反転！0 から －(${formatSignedText(currentEq.raw)}) の方向へ移動して ENTER`;
                 } else {
                     if (targetValueEl) targetValueEl.innerHTML = formatSignedDisplayHTML(currentEq.target);
                     feedback.textContent = 'TARGET ACTIVE (Beat 1–8): ← / → で移動して ENTER（8拍終了で自動判定）';
@@ -761,24 +771,29 @@
         } else if (!isCorrect) {
             outcome = 'WRONG';
             if (!isTwoStep) {
-                errorType = 'SIGN_WIN_ERROR';
-                remLevel = 1;
                 const sameSide = (markerPos < 0 && expectedPos < 0) || (markerPos > 0 && expectedPos > 0);
-                if (!sameSide) sessionStats.wrongSign++;
-                else sessionStats.wrongSteps++;
+                if (isSingleSub && !sameSide) {
+                    errorType = 'SIGN_CONVERT_ERROR';
+                    remLevel = 6;
+                    sessionStats.convertErrors++;
+                } else {
+                    errorType = 'SIGN_WIN_ERROR';
+                    remLevel = isSingleAdd ? 1 : currentLevel;
+                    if (!sameSide) sessionStats.wrongSign++;
+                    else sessionStats.wrongSteps++;
+                }
             } else if (stepPhase === 1) {
                 errorType = 'SIGN_WIN_ERROR';
                 remLevel = 1;
                 sessionStats.term1Errors++;
             } else {
-                // Phase 2 wrong! Check direction from anchorPos
                 const movedDelta = markerPos - anchorPos;
                 const expectedDelta = currentEq.effectiveRight;
                 const movedOppositeDir = Math.sign(movedDelta) !== 0 && Math.sign(movedDelta) !== Math.sign(expectedDelta);
 
                 if (nlMode === 'sub' && movedOppositeDir) {
                     errorType = 'SIGN_CONVERT_ERROR';
-                    remLevel = currentLevel - 1;
+                    remLevel = 6;
                     sessionStats.convertErrors++;
                 } else if (movedOppositeDir) {
                     errorType = 'SIGN_WIN_ERROR';
@@ -793,14 +808,16 @@
         }
 
         const problemText = !isTwoStep
-            ? (isSingleAdd ? `単体たし算 ＋(${formatSignedText(currentEq.target)})` : `数直線 0 ➔ ${formatSignedText(currentEq.target)}`)
+            ? (isSingleAdd
+                ? `単体たし算 ＋(${formatSignedText(currentEq.raw)})`
+                : (isSingleSub ? `単体ひき算 －(${formatSignedText(currentEq.raw)})` : `数直線 0 ➔ ${formatSignedText(currentEq.target)}`))
             : `(${formatSignedText(currentEq.left)}) ${currentEq.op} (${formatSignedText(currentEq.right)}) [数直線${stepPhase === 1 ? '・第1項' : ''}]`;
 
         const stepTag = !isTwoStep
-            ? (isSingleAdd ? 'S2_NL_SINGLE_ADD' : 'S1_NUMBER_LINE_MOVE')
+            ? (isSingleAdd ? 'S2_NL_SINGLE_ADD' : (isSingleSub ? 'S7_NL_SINGLE_SUB' : 'S1_NUMBER_LINE_MOVE'))
             : (nlMode === 'add'
                 ? (stepPhase === 1 ? 'S3_NL_ADD_TERM1' : 'S3_NL_ADD_FINAL')
-                : (stepPhase === 1 ? 'S7_NL_SUB_TERM1' : 'S7_NL_SUB_FINAL'));
+                : (stepPhase === 1 ? 'S8_NL_SUB_TERM1' : 'S8_NL_SUB_FINAL'));
 
         Logger.recordTrial({
             sessionId: currentSessionId,

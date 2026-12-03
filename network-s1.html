@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ネットワーク Stage 1: 2進数ビット操作（4ビット） — Subnet Mask Navigator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-domain="network" data-level="1">
+    <div class="game-container theme-network" id="game-container">
+        <div class="overlay-screen" id="start-overlay">
+            <div class="overlay-badge">2進数＆サブネット — STAGE 1 / 7（2進数の基礎）</div>
+            <div class="overlay-title" id="start-title">STAGE 1: 2進数ビット操作</div>
+            <div class="from-context-box" id="from-context-box" style="display: none;"></div>
+            <div class="overlay-desc" id="start-desc">
+                表示された10進数（<strong>1 〜 15</strong>）になるように、4つのビットスイッチ <strong>[8] [4] [2] [1]</strong> をON（1）にしてください。<br><br>
+                <strong>【操作ルール】</strong><br>
+                ・<span style="color: var(--neon-purple);">1 / 2 / 3 / 4</span>（またはクリック）：各ビットを直接ON/OFF<br>
+                ・<span style="color: var(--neon-green);">← / →</span>＋<span style="color: var(--neon-blue);">Space</span> でも切替可 ／ <span style="color: var(--neon-blue);">Enter</span>：即決定（8拍終了で自動判定）
+            </div>
+            <div class="overlay-actions">
+                <button class="btn-next" id="btn-start-game">START MISSION (ENTER)</button>
+                <a class="btn-ghost" href="index.html">← ポータルへ</a>
+            </div>
+        </div>
+
+        <div class="overlay-screen" id="end-overlay" style="display: none;">
+            <div class="overlay-title" style="color: var(--neon-pink);">SESSION RESULT</div>
+            <div class="overlay-desc compact" id="end-subtitle">今回のシミュレーション結果とステップ診断を出力します。</div>
+
+            <div class="overlay-stats">
+                <div class="stat-row"><span>STAGE:</span><span class="stat-val" id="final-mode">-</span></div>
+                <div class="stat-row"><span>FINAL SCORE:</span><span class="stat-val" id="final-score">0000</span></div>
+                <div class="stat-row"><span>CORRECT ANSWERS:</span><span class="stat-val" id="final-correct">0 / 0</span></div>
+                <div class="stat-row"><span>ACCURACY / AVG RT:</span><span class="stat-val" id="final-accuracy">0% / - ms</span></div>
+                <div class="stat-row"><span>DELAYED (Beat 7-8 / TO):</span><span class="stat-val" id="final-delayed">0回</span></div>
+            </div>
+
+            <div class="end-diagnosis-card" id="end-diagnosis-card" style="display: none;">
+                <div class="diag-header" id="end-diagnosis-header">ステップ診断 ＆ 次のステージへ</div>
+                <div class="diag-body" id="end-diagnosis-text"></div>
+                <div class="diag-actions" id="end-diagnosis-actions"></div>
+            </div>
+
+            <div class="overlay-actions">
+                <button class="btn-next" id="btn-restart-game">PLAY AGAIN (ENTER)</button>
+                <a class="btn-secondary" href="analytics.html?domain=network">📊 つまずき分析ログ</a>
+                <a class="btn-ghost" href="index.html">← ポータルへ</a>
+            </div>
+        </div>
+
+        <header class="game-header">
+            <div class="header-nav-row">
+                <a class="nav-mini-link" href="index.html">← PORTAL</a>
+                <a class="nav-mini-link" href="analytics.html?domain=network">📊 LOGS (<span id="log-count-badge">0</span>)</a>
+            </div>
+            <h1 id="main-title">SUBNET MASK NAVIGATOR</h1>
+            <div class="subtitle" id="main-subtitle">2進数＆サブネット — STAGE 1: 2進数ビット操作（4ビット）</div>
+        </header>
+
+        <div class="status-panel">
+            <div class="status-item"><span class="status-label">LIFE</span><span class="status-value highlight" id="life-display">❤️❤️❤️</span></div>
+            <div class="status-item"><span class="status-label">COMBO</span><span class="status-value highlight" id="combo-display">0</span></div>
+            <div class="status-item"><span class="status-label">SCORE</span><span class="status-value highlight" id="score-display">0000</span></div>
+            <div class="status-item"><span class="status-label">LAST RT</span><span class="status-value" id="rt-display">--- ms</span></div>
+            <div class="status-item">
+                <span class="status-label">TEMPO</span>
+                <select class="bpm-select" id="bpm-select" aria-label="BPM選択">
+                    <option value="85">85 BPM</option>
+                    <option value="100" selected>100 BPM</option>
+                    <option value="120">120 BPM</option>
+                </select>
+            </div>
+            <div class="status-item status-actions-col">
+                <button class="sound-toggle" id="btn-sound-toggle">SOUND: ON</button>
+                <button class="end-session-btn" id="btn-finish-session" title="終了してリザルトへ">RESULT</button>
+            </div>
+        </div>
+
+        <div class="beat-indicator-container">
+            <div class="beat-label">TARGET</div>
+            <div class="beat-nodes beat-nodes-single">
+                <div class="beat-node target-node" id="node-1"><span class="beat-number">1</span></div>
+            </div>
+            <div class="beat-label">SWITCH / INPUT</div>
+            <div class="beat-nodes">
+                <div class="beat-node target-node" id="node-2"><span class="beat-number">2</span></div>
+                <div class="beat-node target-node" id="node-3"><span class="beat-number">3</span></div>
+                <div class="beat-node target-node" id="node-4"><span class="beat-number">4</span></div>
+                <div class="beat-node target-node" id="node-5"><span class="beat-number">5</span></div>
+                <div class="beat-node target-node" id="node-6"><span class="beat-number">6</span></div>
+                <div class="beat-node target-node" id="node-7"><span class="beat-number">7</span></div>
+                <div class="beat-node target-node" id="node-8"><span class="beat-number">8</span></div>
+            </div>
+        </div>
+
+        <div class="nl-target-panel bm-target-panel">
+            <div class="nl-target-box">
+                <span class="nl-box-label">TARGET (10進数)</span>
+                <div class="nl-target-value" id="bin-target-dec">?</div>
+            </div>
+            <div class="nl-arrow-divider">➔</div>
+            <div class="nl-current-box bm-mask-box">
+                <span class="nl-box-label">CURRENT (2進数 / 合計)</span>
+                <div class="nl-current-value bm-current-mask" id="bin-current-val">0000 ＝ 0</div>
+            </div>
+        </div>
+
+        <div class="bm-board">
+            <div class="bin-bit-grid" id="bin-bit-grid"></div>
+            <div class="bm-sum-formula" id="bin-sum-formula">合計: 0（キー 1〜4 またはクリックで [8][4][2][1] をON/OFF）</div>
+        </div>
+
+        <div class="controls-section">
+            <div class="bin-controls-row">
+                <button class="nl-ctrl-btn left-btn" id="btn-bin-reset" disabled>
+                    <span class="nl-ctrl-main">RESET</span>
+                    <span class="choice-key">0 / BS</span>
+                </button>
+                <button class="nl-ctrl-btn confirm-btn" id="btn-bin-confirm" disabled>
+                    <span class="nl-ctrl-main">決定 LOCK IN</span>
+                    <span class="choice-key">ENTER</span>
+                </button>
+            </div>
+            <div class="feedback-message neutral" id="feedback">STANDBY: START MISSION を押してください。</div>
+        </div>
+    </div>
+
+    <script src="domains.js" defer></script>
+    <script src="logger.js" defer></script>
+    <script src="binary-game.js" defer></script>
+</body>
+
+</html>

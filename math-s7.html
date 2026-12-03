@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>正負の数 Stage 7: 数直線でひき算（2段階移動） — Deep Sea Vector Navigator</title>
+    <title>正負の数 Stage 7: ひき算の向き（単体・数直線） — Deep Sea Vector Navigator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -13,20 +13,18 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body data-domain="math" data-level="7" data-nl-mode="sub">
+<body data-domain="math" data-level="7" data-nl-mode="single-sub">
     <div class="game-container theme-math" id="game-container">
         <div class="overlay-screen" id="start-overlay">
-            <div class="overlay-badge">正負の数 — STAGE 7 / 9（数直線でひき算・2項）</div>
-            <div class="overlay-title" id="start-title">STAGE 7: 数直線でひき算</div>
+            <div class="overlay-badge">正負の数 — STAGE 7 / 11（単体ひき算・数直線）</div>
+            <div class="overlay-title" id="start-title">STAGE 7: 単体ひき算</div>
             <div class="from-context-box" id="from-context-box" style="display: none;"></div>
             <div class="overlay-desc" id="start-desc">
-                ひき算の式（例：<strong>(-2) － (-5)</strong>）を <strong>前半8拍＋後半8拍</strong> の2段階で数直線上に動かして体感します。<br><br>
-                <strong>【2段階リズムのルール】</strong><br>
-                ・<strong>前半8拍（STEP 1）</strong>：0 から「最初の項」の位置へ移動<br>
-                ・<strong>後半8拍（STEP 2）</strong>：<strong>向き変化</strong>（`－(－)`は右、`－(＋)`は左）を意識して「後ろの項」のぶん移動！<br>
-                ・<span style="color: var(--neon-pink);">← / A</span>：左へ －1 &nbsp;
-                <span style="color: var(--neon-green);">→ / D</span>：右へ ＋1 &nbsp;
-                <span style="color: var(--neon-blue);">Enter / Space</span>：即決定（8拍終了で自動判定）
+                <strong>－(－3)</strong> や <strong>－(＋4)</strong> のような単体のひき算を見て、向きを反転させて <strong>0 から矢印キーで数直線上のマークを移動</strong>させてください。<br><br>
+                <strong>【操作ルール】</strong><br>
+                ・<span style="color: var(--neon-pink);">← / A</span>：左へ 1 進む（－方向） &nbsp;
+                <span style="color: var(--neon-green);">→ / D</span>：右へ 1 進む（＋方向）<br>
+                ・<span style="color: var(--neon-blue);">Enter / Space</span>：即決定（1拍目で問題表示、残り全拍を使って移動・8拍終了で自動判定）
             </div>
             <div class="overlay-actions">
                 <button class="btn-next" id="btn-start-game">START MISSION (ENTER)</button>
@@ -65,7 +63,7 @@
                 <a class="nav-mini-link" href="analytics.html?domain=math">📊 LOGS (<span id="log-count-badge">0</span>)</a>
             </div>
             <h1 id="main-title">DEEP SEA VECTOR NAVIGATOR</h1>
-            <div class="subtitle" id="main-subtitle">正負の数 — STAGE 7: 数直線でひき算（2段階移動）</div>
+            <div class="subtitle" id="main-subtitle">正負の数 — STAGE 7: ひき算の向き（単体・数直線）</div>
         </header>
 
         <div class="status-panel">
@@ -88,7 +86,7 @@
         </div>
 
         <div class="beat-indicator-container">
-            <div class="beat-label">START</div>
+            <div class="beat-label">TARGET</div>
             <div class="beat-nodes beat-nodes-single">
                 <div class="beat-node target-node" id="node-1"><span class="beat-number">1</span></div>
             </div>
@@ -104,13 +102,15 @@
             </div>
         </div>
 
-        <div class="nl-equation-panel">
-            <div class="nl-phase-badge phase-1" id="nl-phase-badge">前半 8拍（STEP 1/2）：第1項を0から移動</div>
-            <div class="nl-equation-row">
-                <span class="nl-eq-part active-part" id="nl-eq-term1">(?)</span>
-                <span class="nl-eq-part dim-part" id="nl-eq-term2">－ (?)</span>
-                <span class="nl-eq-equals">＝</span>
-                <span class="nl-eq-result" id="nl-eq-result">?</span>
+        <div class="nl-target-panel">
+            <div class="nl-target-box">
+                <span class="nl-box-label">SINGLE SUBTRACTION</span>
+                <div class="nl-target-value" id="nl-target-value">?</div>
+            </div>
+            <div class="nl-arrow-divider">➔</div>
+            <div class="nl-current-box">
+                <span class="nl-box-label">MARKER POSITION</span>
+                <div class="nl-current-value" id="nl-current-value">0</div>
             </div>
         </div>
 
@@ -123,9 +123,7 @@
 
             <div class="nl-track-stage" id="nl-track-stage">
                 <div class="nl-axis-line"></div>
-                <div class="nl-phase1-fill" id="nl-phase1-fill" style="display: none;"></div>
                 <div class="nl-vector-fill" id="nl-vector-fill"></div>
-                <div class="nl-anchor-pin" id="nl-anchor-pin" style="display: none;" title="第1項の到達地点"></div>
                 <div class="nl-marker" id="nl-marker">
                     <div class="nl-marker-label" id="nl-marker-label">0</div>
                     <div class="nl-marker-pointer">▼</div>
@@ -150,13 +148,6 @@
                 </button>
             </div>
             <div class="feedback-message neutral" id="feedback">STANDBY: START MISSION を押してください。</div>
-        </div>
-
-        <div class="keyboard-tip">
-            前半8拍で第1項へ移動 → 次の1拍目から後半8拍で「向き変化」を使って第2項のぶん移動します。<br>
-            KEYBOARD: <span class="key-badge">&larr;</span> / <span class="key-badge">A</span> (左)
-            &nbsp;|&nbsp; <span class="key-badge">&rarr;</span> / <span class="key-badge">D</span> (右)
-            &nbsp;|&nbsp; <span class="key-badge">ENTER</span> / <span class="key-badge">SPACE</span> (決定)
         </div>
     </div>
 
